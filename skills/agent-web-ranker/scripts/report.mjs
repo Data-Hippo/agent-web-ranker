@@ -4,7 +4,7 @@
 // optionally renders a self-contained visual HTML report.
 //
 // Usage:
-//   node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]
+//   node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--alias old-domain.com] [--override "Board=Score|Rank|URL"] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { runAudit } from './audit-site.mjs';
@@ -13,7 +13,7 @@ import { checkLeaderboards } from './check-leaderboards.mjs';
 const args = process.argv.slice(2);
 const rawTarget = args[0];
 if (!rawTarget || rawTarget.startsWith('-')) {
-  console.error('Usage: node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]');
+  console.error('Usage: node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--alias old-domain.com] [--override "Board=Score|Rank|URL"] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]');
   process.exit(2);
 }
 
@@ -91,11 +91,13 @@ function renderHtmlReport(payload) {
 
 const audit = await runAudit(normalizedUrl, { allowEmDash, pagesDevUrl });
 const cliAliases = [];
+const cliOverrides = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--alias' && args[i + 1]) cliAliases.push(args[i + 1]);
+  if (args[i] === '--override' && args[i + 1]) cliOverrides.push(args[i + 1]);
 }
 const alternateDomains = [...new Set([...cliAliases, ...(audit.metadata.alternateDomains || [])])];
-const boards = skipBoards ? null : await checkLeaderboards(domain, { alternateDomains });
+const boards = skipBoards ? null : await checkLeaderboards(domain, { alternateDomains, overrides: cliOverrides });
 
 const total = audit.results.length;
 const scorePct = total > 0 ? Math.round((audit.counts.PASS / total) * 100) : 0;
@@ -146,7 +148,7 @@ const lines = [
 
 if (boards) {
   lines.push('## Leaderboards', '', '| Board | Score | Rank |', '|---|---|---|');
-  for (const b of [...boards.live, ...boards.manual]) {
+  for (const b of (boards.all || [...boards.live, ...boards.manual])) {
     lines.push(`| [${b.board}](${b.url}) | ${b.score.replace(/\|/g, '/')} | ${(b.rank || '-').replace(/\|/g, '/')} |`);
   }
   lines.push('');

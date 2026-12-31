@@ -1,8 +1,25 @@
 #!/usr/bin/env node
-// Read-only live scoreboard fetcher across public AI-agent readiness leaderboards.
+// Read-only live scoreboard fetcher across 10 public AI-agent readiness leaderboards.
+// Ordered by industry weight, index scale, and commercial value (not raw score).
 // Uses documented public HTTP APIs, keyless MCP servers, and public leaderboard pages.
-// Usage: node scripts/check-leaderboards.mjs example.com [--alias old-domain.com] [--json]
+//
+// Usage:
+//   node scripts/check-leaderboards.mjs example.com [--alias old-domain.com] [--override "Board=Score|Rank|URL"] [--json]
 import { pathToFileURL } from 'node:url';
+
+// Canonical authority/scale ordering (1 = highest weight & buyer impact).
+export const BOARD_ORDER = [
+  'HubSpot AgentFirst',
+  'Nagent',
+  'AvocadoScore',
+  'InfiniteWatch',
+  'Agent Ready Report',
+  'PulseAgent',
+  'HeyFeed',
+  'StartupHub',
+  'Karumi',
+  'AgentReady.live',
+];
 
 async function safeFetch(url, options = {}) {
   try {
@@ -11,7 +28,7 @@ async function safeFetch(url, options = {}) {
       signal: AbortSignal.timeout(15000),
       ...options,
       headers: {
-        'User-Agent': 'AgentWebRankerBoardCheck/1.2',
+        'User-Agent': 'AgentWebRankerBoardCheck/1.3',
         ...(options.headers || {}),
       },
     });
@@ -21,9 +38,19 @@ async function safeFetch(url, options = {}) {
   }
 }
 
-function numericScore(score) {
-  const m = String(score || '').match(/(\d+(?:\.\d+)?)\s*\/\s*100/);
-  return m ? Number(m[1]) : -1;
+export function parseOverrides(rawList = []) {
+  const map = new Map();
+  for (const item of rawList) {
+    const eq = String(item || '').indexOf('=');
+    if (eq <= 0) continue;
+    const board = item.slice(0, eq).trim();
+    const rest = item.slice(eq + 1).split('|');
+    const score = (rest[0] || '').trim();
+    const rank = (rest[1] || '-').trim();
+    const url = (rest[2] || '').trim();
+    if (board && score) map.set(board.toLowerCase(), { board, score, rank, url });
+  }
+  return map;
 }
 
 export async function checkLeaderboards(rawDomain, options = {}) {
@@ -32,9 +59,10 @@ export async function checkLeaderboards(rawDomain, options = {}) {
   const candidateDomains = [domain, ...(options.alternateDomains || [])]
     .map((d) => String(d || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase())
     .filter((d, i, arr) => d && arr.indexOf(d) === i);
+  const overrides = options.overrides instanceof Map ? options.overrides : parseOverrides(options.overrides || []);
 
-  const live = await Promise.all([
-    // 1. HubSpot AgentFirst (public leaderboard search, checks canonical + alternate domains)
+  const fetched = await Promise.all([
+    // 1. HubSpot AgentFirst (highest commercial & AI-assistant buyer-search weight)
     (async () => {
       for (const d of candidateDomains) {
         const url = `https://agentfirst.ai/leaderboard?q=${encodeURIComponent(d)}`;
@@ -50,14 +78,31 @@ export async function checkLeaderboards(rawDomain, options = {}) {
         const reportUrl = reportPath ? `https://agentfirst.ai${reportPath}` : url;
         if (pillars) {
           const rankStr = rankMatch ? `#${rankMatch[1]} global` : '';
-          const detail = [rankStr, `${pillars[2].replace(/\s+/g, '')} find · ${pillars[3].replace(/\s+/g, '')} leg · ${pillars[4].replace(/\s+/g, '')} chat · ${pillars[5].replace(/\s+/g, '')} conv`].filter(Boolean).join(' · ');
+          const detail = [
+            rankStr,
+            `${pillars[2].replace(/\s+/g, '')} find · ${pillars[3].replace(/\s+/g, '')} leg · ${pillars[4].replace(/\s+/g, '')} chat · ${pillars[5].replace(/\s+/g, '')} conv`,
+          ].filter(Boolean).join(' · ');
           return { board: 'HubSpot AgentFirst', score: `${pillars[1]}/100`, rank: detail, url: reportUrl };
         }
       }
       return { board: 'HubSpot AgentFirst', score: '-', rank: 'Not listed', url: 'https://agentfirst.ai' };
     })(),
 
-    // 2. AvocadoScore (free keyless OpenAPI POST /api/readiness)
+    // 2. Nagent (largest public index: 800K+ sites)
+    (async () => {
+      const url = `https://agentready.nagent.ai/agent-readiness/${domain}`;
+      const r = await safeFetch(url);
+      const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || '';
+      const numGrade = title.match(/(\d+)\s*\(([A-F][+-]?)\)/i);
+      const score = numGrade
+        ? `${numGrade[1]}/100 (${numGrade[2].toUpperCase()})`
+        : (title.match(/(\d+\/100)/)?.[1] || (r.error ? 'Error' : `HTTP ${r.status}`));
+      const rankMatch = r.text.match(/Ranked\s+([\d,]+)(?:st|nd|rd|th)\s+of\s+([\d,]+)/i);
+      const rank = rankMatch ? `#${rankMatch[1]} / ${rankMatch[2]}` : '-';
+      return { board: 'Nagent', score, rank, url };
+    })(),
+
+    // 3. AvocadoScore (SEO + AI readiness + Lighthouse Speed; free keyless OpenAPI)
     (async () => {
       const r = await safeFetch('https://avocadoscore.io/api/readiness', {
         method: 'POST',
@@ -79,7 +124,18 @@ export async function checkLeaderboards(rawDomain, options = {}) {
       }
     })(),
 
-    // 3. Agent Ready Report
+    // 4. InfiniteWatch (8,500+ sites, 47 checks)
+    (async () => {
+      const url = `https://infinitewatch.ai/agent-ready/${domain}`;
+      const r = await safeFetch(url);
+      const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || '';
+      const score = title.match(/(\d+\/100)/)?.[1] || (r.error ? 'Error' : `HTTP ${r.status}`);
+      const pct = r.text.match(/(\d+(?:\.\d+)?)(?:st|nd|rd|th)\s+percentile/i);
+      const rank = pct ? `${pct[1]}th percentile` : '-';
+      return { board: 'InfiniteWatch', score, rank, url };
+    })(),
+
+    // 5. Agent Ready Report (~1,000+ sites, 41 strict open-standard checks)
     (async () => {
       const url = `https://agentreadyreport.com/sites/${domain}`;
       const r = await safeFetch(url);
@@ -88,7 +144,7 @@ export async function checkLeaderboards(rawDomain, options = {}) {
       return { board: 'Agent Ready Report', score, rank, url };
     })(),
 
-    // 4. PulseAgent (free keyless Streamable-HTTP MCP server, with HTML fallback)
+    // 6. PulseAgent (5-stage AI buyer journey; free keyless Streamable-HTTP MCP)
     (async () => {
       const mcp = await safeFetch('https://pulseagent.io/api/ax/mcp', {
         method: 'POST',
@@ -125,7 +181,21 @@ export async function checkLeaderboards(rawDomain, options = {}) {
       return { board: 'PulseAgent', score, rank: '-', url };
     })(),
 
-    // 5. StartupHub (free keyless OpenAPI GET /api/agent-readiness/scan)
+    // 7. HeyFeed (80 checks across Understood / Actionable / Payable)
+    (async () => {
+      const url = `https://app.heyfeed.ai/api/agent-score/v1/${domain}`;
+      const r = await safeFetch(url);
+      if (!r.ok) return { board: 'HeyFeed', score: r.error ? 'Error' : `HTTP ${r.status}`, rank: '-', url: 'https://heyfeed.ai/en/agent-score' };
+      try {
+        const j = JSON.parse(r.text);
+        const rank = j.rank ? `#${j.rank}` : (j.result?.stages || []).map((s) => `${s.stage} ${s.score}`).join(' · ') || '-';
+        return { board: 'HeyFeed', score: `${j.score}/100`, rank, url };
+      } catch {
+        return { board: 'HeyFeed', score: 'Error', rank: '-', url };
+      }
+    })(),
+
+    // 8. StartupHub (24K+ startup directory, 31-check weighted rubric; free keyless OpenAPI)
     (async () => {
       const r = await safeFetch(`https://www.startuphub.ai/api/agent-readiness/scan?url=${encodeURIComponent(`https://${domain}`)}`);
       if (!r.ok) {
@@ -152,46 +222,7 @@ export async function checkLeaderboards(rawDomain, options = {}) {
       }
     })(),
 
-    // 6. Nagent
-    (async () => {
-      const url = `https://agentready.nagent.ai/agent-readiness/${domain}`;
-      const r = await safeFetch(url);
-      const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || '';
-      const numGrade = title.match(/(\d+)\s*\(([A-F][+-]?)\)/i);
-      const score = numGrade
-        ? `${numGrade[1]}/100 (${numGrade[2].toUpperCase()})`
-        : (title.match(/(\d+\/100)/)?.[1] || (r.error ? 'Error' : `HTTP ${r.status}`));
-      const rankMatch = r.text.match(/Ranked\s+([\d,]+)(?:st|nd|rd|th)\s+of\s+([\d,]+)/i);
-      const rank = rankMatch ? `#${rankMatch[1]} / ${rankMatch[2]}` : '-';
-      return { board: 'Nagent', score, rank, url };
-    })(),
-
-    // 7. InfiniteWatch
-    (async () => {
-      const url = `https://infinitewatch.ai/agent-ready/${domain}`;
-      const r = await safeFetch(url);
-      const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || '';
-      const score = title.match(/(\d+\/100)/)?.[1] || (r.error ? 'Error' : `HTTP ${r.status}`);
-      const pct = r.text.match(/(\d+(?:\.\d+)?)(?:st|nd|rd|th)\s+percentile/i);
-      const rank = pct ? `${pct[1]}th percentile` : '-';
-      return { board: 'InfiniteWatch', score, rank, url };
-    })(),
-
-    // 8. HeyFeed
-    (async () => {
-      const url = `https://app.heyfeed.ai/api/agent-score/v1/${domain}`;
-      const r = await safeFetch(url);
-      if (!r.ok) return { board: 'HeyFeed', score: r.error ? 'Error' : `HTTP ${r.status}`, rank: '-', url: 'https://heyfeed.ai/en/agent-score' };
-      try {
-        const j = JSON.parse(r.text);
-        const rank = j.rank ? `#${j.rank}` : (j.result?.stages || []).map((s) => `${s.stage} ${s.score}`).join(' · ') || '-';
-        return { board: 'HeyFeed', score: `${j.score}/100`, rank, url };
-      } catch {
-        return { board: 'HeyFeed', score: 'Error', rank: '-', url };
-      }
-    })(),
-
-    // 9. Karumi
+    // 9. Karumi (~200+ curated sites, Level 1-5 Agent-Native)
     (async () => {
       const apiUrl = `https://karumi.ai/agent-ready/api/domains/${domain}?format=markdown`;
       const r = await safeFetch(apiUrl);
@@ -206,16 +237,36 @@ export async function checkLeaderboards(rawDomain, options = {}) {
       const rankParts = [overall, cat ? `${cat[1]} ${cat[2].replace(/[.\s]+$/, '')}` : null].filter(Boolean);
       return { board: 'Karumi', score, rank: rankParts.join(' · ') || '-', url: `https://karumi.ai/score/${domain}` };
     })(),
+
+    // 10. AgentReady.live (10 checks, no keyless public score API; populate via --override after browser run)
+    Promise.resolve({ board: 'AgentReady.live', score: '-', rank: 'Manual check', url: 'https://agentready.live' }),
   ]);
 
-  live.sort((a, b) => numericScore(b.score) - numericScore(a.score));
+  // Apply explicit verified overrides (e.g., browser-verified AgentReady.live or rate-limited retry)
+  const merged = fetched.map((entry) => {
+    const ov = overrides.get(entry.board.toLowerCase());
+    if (!ov) return entry;
+    return {
+      board: entry.board,
+      score: ov.score || entry.score,
+      rank: ov.rank || entry.rank,
+      url: ov.url || entry.url,
+    };
+  });
 
-  // AgentReady.live does not expose a keyless public score API (/mcp is 401, /leaderboard is 500).
-  const manual = [
-    { board: 'AgentReady.live', score: '-', rank: 'Manual check', url: 'https://agentready.live' },
-  ];
+  // Preserve strict authority/scale ordering
+  const orderIdx = (name) => {
+    const idx = BOARD_ORDER.indexOf(name);
+    return idx >= 0 ? idx : 999;
+  };
+  merged.sort((a, b) => orderIdx(a.board) - orderIdx(b.board));
 
-  return { domain, live, manual };
+  return {
+    domain,
+    live: merged.filter((b) => b.score !== '-'),
+    manual: merged.filter((b) => b.score === '-'),
+    all: merged,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -223,19 +274,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const domain = (args[0] || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   const jsonMode = args.includes('--json');
   const aliases = [];
+  const overrides = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--alias' && args[i + 1]) aliases.push(args[i + 1]);
+    if (args[i] === '--override' && args[i + 1]) overrides.push(args[i + 1]);
   }
   if (!domain) {
-    console.error('Usage: node scripts/check-leaderboards.mjs example.com [--alias old-domain.com] [--json]');
+    console.error('Usage: node scripts/check-leaderboards.mjs example.com [--alias old-domain.com] [--override "Board=Score|Rank|URL"] [--json]');
     process.exit(2);
   }
-  const data = await checkLeaderboards(domain, { alternateDomains: aliases });
+  const data = await checkLeaderboards(domain, { alternateDomains: aliases, overrides });
   if (jsonMode) {
     console.log(JSON.stringify(data, null, 2));
   } else {
-    console.log(`\nLeaderboards for ${data.domain}\n${'='.repeat(76)}`);
-    for (const c of [...data.live, ...data.manual]) {
+    console.log(`\nLeaderboards for ${data.domain} (ranked by weight & index scale)\n${'='.repeat(76)}`);
+    for (const c of data.all) {
       console.log(`${c.board.padEnd(20)} | ${c.score.padEnd(14)} | ${c.rank}`);
     }
     console.log(`${'='.repeat(76)}\n`);

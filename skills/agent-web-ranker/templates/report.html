@@ -343,7 +343,7 @@
     const ts = new Date(generatedAt).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
     const sitemaps = audit.metadata.sitemapUrls || [];
 
-    const allBoards = boards ? [...boards.live, ...boards.manual] : [];
+    const allBoards = boards ? (boards.all || [...boards.live, ...boards.manual]) : [];
     const boardsSection = boards ? `
       <section class="section">
         <div class="section-head">

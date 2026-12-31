@@ -12,7 +12,8 @@ Drop this directly into **Claude Code**, **Codex**, **Cursor**, **Windsurf**, or
 
 ```text
 Read https://github.com/fritzpaz/agent-web-ranker (specifically skills/agent-web-ranker/SKILL.md and references/leaderboard-mechanics.md).
-1. Run `node skills/agent-web-ranker/scripts/report.mjs https://MY-DOMAIN.com` against my live site to generate a full baseline audit, live leaderboard standings, and prioritized fix plan.
+1. Run `node skills/agent-web-ranker/scripts/report.mjs https://MY-DOMAIN.com --html report.html` against my live site to generate a full baseline audit, live leaderboard standings, and prioritized fix plan.
+   - 9 of 10 leaderboards populate automatically via public APIs/MCP. If any board returns `-` (such as AgentReady.live, an ungraded AgentFirst domain, or a temporary rate limit), fetch or run that board in a browser when possible and re-run `report.mjs` with `--override "Board=Score|Rank|URL"` so the HTML report is as fully populated as possible with real verified scores.
 2. Walk me through the failures and warnings, then implement the safe on-site fixes in waves:
    - Wave 1: Lean HTML (< 250 KB), early <h1> (< 50 KB), explicit category title/H1, zero empty alt="" decorative <img> tags, fast public HTML caching + fetch pre-warming, dedicated /pricing/.
    - Wave 2: robots.txt (explicit AI crawlers, Content-Signal, both sitemap-index.xml and direct sitemap-0.xml), /llms.txt, /AGENTS.md + lowercase /agents.md, Accept: text/markdown negotiation, top-level Organization JSON-LD, priced Offers, /feed.xml, and X-Robots-Tag: noindex on preview hosts.
@@ -79,20 +80,20 @@ This symlinks `skills/agent-web-ranker` into:
 
 ---
 
-## All 10 AI-Agent Leaderboards Covered
+## All 10 AI-Agent Leaderboards (Ranked by Weight & Index Scale)
 
-| Leaderboard | Checked by `report.mjs` | What it tests |
-|---|---|---|
-| [HubSpot AgentFirst](https://agentfirst.ai) | Live score + rank fetched | Non-brand mentions in ChatGPT/Claude/Gemini (15 queries), legibility, chat, booking flow |
-| [AvocadoScore](https://avocadoscore.io) | Live AI + SEO score fetched (keyless API) | AI readiness (18 checks), technical SEO (12 checks), Lighthouse mobile speed |
-| [Agent Ready Report](https://agentreadyreport.com) | Live score + rank fetched | 41 open-standard Find / Read / Use checks |
-| [PulseAgent](https://pulseagent.io) | Live score + stages fetched (keyless MCP) | 5-stage AI buyer journey audit |
-| [StartupHub](https://www.startuphub.ai) | Live score + grade fetched (keyless API) | Agent readiness rubric across discovery, crawlability, and machine access |
-| [Nagent](https://agentready.nagent.ai) | Live score + rank fetched | Readable / Findable / Usable + Official MCP Registry bonus (800K+ sites) |
-| [InfiniteWatch](https://infinitewatch.ai/agent-ready) | Live score fetched | 47 open-standard discovery, schema, MCP, and Agent Skills checks |
-| [HeyFeed](https://heyfeed.ai/en/agent-score) | Live score + stages fetched | 80 checks across Understood, Actionable, and Payable |
-| [Karumi](https://karumi.ai/agent-ready) | Live score + rank fetched | Level 1-5 Agent-Native rating across bots, ARD, MCP, pricing, and demo |
-| [AgentReady.live](https://agentready.live) | Link included (no keyless public API) | 10 core agent discovery and access checks |
+| # | Leaderboard | Automated in `report.mjs` | Why it matters |
+|---|---|---|---|
+| 1 | [HubSpot AgentFirst](https://agentfirst.ai) | Live score + rank fetched | Highest buyer & brand weight: tests non-brand mentions across ChatGPT, Claude, and Gemini (15 queries) plus legibility, chat, and demo booking |
+| 2 | [Nagent](https://agentready.nagent.ai) | Live score + rank fetched | Largest public index (800K+ sites); scores ARD catalog, `/pricing`, `/docs` install commands, MCP `outputSchema`, and Official MCP Registry |
+| 3 | [AvocadoScore](https://avocadoscore.io) | Live AI + SEO score fetched (keyless API) | Combines 18 AI-readiness checks, 12 technical SEO checks, and real Lighthouse mobile speed |
+| 4 | [InfiniteWatch](https://infinitewatch.ai/agent-ready) | Live score fetched | Broad 8,500+ site benchmark; 47 strict open-standard checks (top-level `Organization` JSON-LD, MCP Server Card v1.0, Agent Skills v0.2.0) |
+| 5 | [Agent Ready Report](https://agentreadyreport.com) | Live score + rank fetched | 41 strict open-standard checks across RFC 9727, `Accept: text/markdown`, `Content-Signal`, `Link` headers, and `.well-known/*` |
+| 6 | [PulseAgent](https://pulseagent.io) | Live score + stages fetched (keyless MCP) | End-to-end 5-stage AI buyer journey audit with live Streamable-HTTP MCP verification |
+| 7 | [HeyFeed](https://heyfeed.ai/en/agent-score) | Live score + stages fetched | 80 checks across Understood, Actionable, and Payable (with strict 600 KB HTML cutoff) |
+| 8 | [StartupHub](https://www.startuphub.ai) | Live score + grade fetched (keyless API) | 31-check weighted rubric tied to a 24K+ AI startup intelligence directory |
+| 9 | [Karumi](https://karumi.ai/agent-ready) | Live score + rank fetched | Level 1-5 Agent-Native rating with category leaderboards across curated SaaS sites |
+| 10 | [AgentReady.live](https://agentready.live) | Populate via `--override` after browser scan | 10-check lightweight readiness verifier (no keyless public API) |
 
 ---
 
