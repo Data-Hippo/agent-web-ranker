@@ -357,6 +357,13 @@ export async function runAudit(rawTarget, options = {}) {
   const counts = { PASS: 0, WARN: 0, FAIL: 0 };
   for (const r of results) counts[r.level]++;
 
+  const rawAltNames = topLevelOrg?.alternateName
+    ? (Array.isArray(topLevelOrg.alternateName) ? topLevelOrg.alternateName : [topLevelOrg.alternateName])
+    : [];
+  const alternateDomains = rawAltNames
+    .map((v) => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+    .filter((v) => /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(v) && v !== new URL(origin).hostname.toLowerCase());
+
   return {
     origin,
     results,
@@ -367,6 +374,7 @@ export async function runAudit(rawTarget, options = {}) {
       htmlBytes,
       h1Offset,
       sitemapUrls,
+      alternateDomains,
     },
   };
 }

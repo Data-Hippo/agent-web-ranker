@@ -83,16 +83,16 @@ This symlinks `skills/agent-web-ranker` into:
 
 | Leaderboard | Checked by `report.mjs` | What it tests |
 |---|---|---|
-| [HubSpot AgentFirst](https://agentfirst.ai) | Link included (browser run) | Non-brand mentions in ChatGPT/Claude/Gemini (15 queries), legibility, chat, booking flow |
-| [AvocadoScore](https://avocadoscore.io) | Link included (browser run) | AI readiness (18 checks), technical SEO (12 checks), Lighthouse mobile speed |
-| [Agent Ready Report](https://agentreadyreport.com) | Live score fetched | 41 open-standard Find / Read / Use checks |
-| [PulseAgent](https://pulseagent.io) | Live score fetched | 5-stage AI buyer journey audit |
-| [AgentReady.live](https://agentready.live) | Link included (browser run) | 10 core agent discovery and access checks |
+| [HubSpot AgentFirst](https://agentfirst.ai) | Live score + rank fetched | Non-brand mentions in ChatGPT/Claude/Gemini (15 queries), legibility, chat, booking flow |
+| [AvocadoScore](https://avocadoscore.io) | Live AI + SEO score fetched (keyless API) | AI readiness (18 checks), technical SEO (12 checks), Lighthouse mobile speed |
+| [Agent Ready Report](https://agentreadyreport.com) | Live score + rank fetched | 41 open-standard Find / Read / Use checks |
+| [PulseAgent](https://pulseagent.io) | Live score + stages fetched (keyless MCP) | 5-stage AI buyer journey audit |
+| [StartupHub](https://www.startuphub.ai) | Live score + grade fetched (keyless API) | Agent readiness rubric across discovery, crawlability, and machine access |
 | [Nagent](https://agentready.nagent.ai) | Live score + rank fetched | Readable / Findable / Usable + Official MCP Registry bonus (800K+ sites) |
 | [InfiniteWatch](https://infinitewatch.ai/agent-ready) | Live score fetched | 47 open-standard discovery, schema, MCP, and Agent Skills checks |
 | [HeyFeed](https://heyfeed.ai/en/agent-score) | Live score + stages fetched | 80 checks across Understood, Actionable, and Payable |
-| [Karumi](https://karumi.ai/agent-ready) | Live score fetched | Level 1-5 Agent-Native rating across bots, ARD, MCP, pricing, and demo |
-| [StartupHub](https://www.startuphub.ai) | Link included (account-gated) | Static readiness plus interactive agent evaluation |
+| [Karumi](https://karumi.ai/agent-ready) | Live score + rank fetched | Level 1-5 Agent-Native rating across bots, ARD, MCP, pricing, and demo |
+| [AgentReady.live](https://agentready.live) | Link included (no keyless public API) | 10 core agent discovery and access checks |
 
 ---
 

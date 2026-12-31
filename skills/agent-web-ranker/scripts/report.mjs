@@ -89,10 +89,13 @@ function renderHtmlReport(payload) {
     .replace('{{REPORT_DATA_JSON}}', safeJson);
 }
 
-const [audit, boards] = await Promise.all([
-  runAudit(normalizedUrl, { allowEmDash, pagesDevUrl }),
-  skipBoards ? Promise.resolve(null) : checkLeaderboards(domain),
-]);
+const audit = await runAudit(normalizedUrl, { allowEmDash, pagesDevUrl });
+const cliAliases = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--alias' && args[i + 1]) cliAliases.push(args[i + 1]);
+}
+const alternateDomains = [...new Set([...cliAliases, ...(audit.metadata.alternateDomains || [])])];
+const boards = skipBoards ? null : await checkLeaderboards(domain, { alternateDomains });
 
 const total = audit.results.length;
 const scorePct = total > 0 ? Math.round((audit.counts.PASS / total) * 100) : 0;
