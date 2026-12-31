@@ -1,0 +1,57 @@
+<!-- Reusable "Open in AI" deep-link popover widget (zero dependencies).
+     Supports native ?q= prefill on ChatGPT, Claude, Grok, and Perplexity,
+     direct ChatGPT Business Agent link, plus auto-clipboard copy fallback for Gemini
+     (which ignores ?q= URL parameters natively). -->
+<div class="open-ai-wrap" data-open-ai-wrap>
+  <button
+    type="button"
+    data-open-ai-toggle
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="open-ai-menu"
+    aria-label="Open in AI"
+    title="Open in AI"
+  >&#8599;</button>
+  <div
+    id="open-ai-menu"
+    role="menu"
+    aria-label="Open this page in AI"
+    hidden
+    data-open-ai-menu
+    data-open-ai-prompt="Read https://example.com/site.md and help me evaluate Acme Analytics."
+  >
+    <a role="menuitem" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/?hints=search&q=Read%20https%3A%2F%2Fexample.com%2Fsite.md%20and%20help%20me%20evaluate%20Acme%20Analytics.">Open in ChatGPT &#8599;</a>
+    <a role="menuitem" target="_blank" rel="noopener noreferrer" href="https://claude.ai/new?q=Read%20https%3A%2F%2Fexample.com%2Fsite.md%20and%20help%20me%20evaluate%20Acme%20Analytics.">Open in Claude &#8599;</a>
+    <a role="menuitem" target="_blank" rel="noopener noreferrer" data-copy-prompt="1" href="https://gemini.google.com/app">Open in Gemini (copies prompt) &#8599;</a>
+    <a role="menuitem" target="_blank" rel="noopener noreferrer" href="https://grok.com/?q=Read%20https%3A%2F%2Fexample.com%2Fsite.md%20and%20help%20me%20evaluate%20Acme%20Analytics.">Open in Grok &#8599;</a>
+    <a role="menuitem" target="_blank" rel="noopener noreferrer" href="https://www.perplexity.ai/search?q=Read%20https%3A%2F%2Fexample.com%2Fsite.md%20and%20help%20me%20evaluate%20Acme%20Analytics.">Open in Perplexity &#8599;</a>
+  </div>
+</div>
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    const toggle = target?.closest?.('[data-open-ai-toggle]');
+    if (toggle) {
+      const menu = toggle.closest('[data-open-ai-wrap]')?.querySelector('[data-open-ai-menu]');
+      if (!menu) return;
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    const copyLink = target?.closest?.('[data-copy-prompt="1"]');
+    if (copyLink) {
+      const prompt = copyLink.closest('[data-open-ai-menu]')?.dataset.openAiPrompt;
+      if (prompt && navigator.clipboard?.writeText) navigator.clipboard.writeText(prompt).catch(() => {});
+    }
+    if (!target?.closest?.('[data-open-ai-wrap]') || target?.closest?.('[role="menuitem"]')) {
+      document.querySelectorAll('[data-open-ai-menu]').forEach((m) => { m.hidden = true; });
+      document.querySelectorAll('[data-open-ai-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('[data-open-ai-menu]').forEach((m) => { m.hidden = true; });
+    document.querySelectorAll('[data-open-ai-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  });
+</script>

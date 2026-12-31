@@ -1,0 +1,127 @@
+<!-- Discovery links for search engines, RSS readers, and AI agents -->
+<link rel="canonical" href="https://example.com/" />
+<link rel="describedby" href="/AGENTS.md" type="text/plain" title="Public agent instructions" />
+<link rel="describedby" href="/llms.txt" type="text/plain" title="Public website directory for agents" />
+<link rel="describedby" href="/.well-known/mcp/server-card.json" type="application/json" title="MCP server card" />
+<link rel="describedby" href="/.well-known/agent-card.json" type="application/json" title="A2A Agent Card" />
+<link rel="describedby" href="/.well-known/agent-skills/index.json" type="application/json" title="Agent Skills index" />
+<link rel="service-desc" href="/openapi.json" type="application/json" title="Public API specification" />
+<link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
+<link rel="ard" href="/.well-known/ard.json" type="application/json" title="Agent readiness discovery catalog" />
+<link rel="alternate" type="application/rss+xml" href="https://example.com/feed.xml" title="Updates and Guides" />
+<link rel="alternate" type="text/markdown" href="https://example.com/index.md" title="Markdown" />
+
+<!-- Top-level Organization JSON-LD (parsed by both @graph and top-level scanners) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://example.com/#organization",
+  "name": "Acme Analytics",
+  "legalName": "Acme Analytics LLC",
+  "alternateName": ["old-example.com"],
+  "url": "https://example.com",
+  "email": "contact@example.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Austin",
+    "addressRegion": "TX",
+    "addressCountry": "US"
+  },
+  "areaServed": "US",
+  "sameAs": [
+    "https://www.linkedin.com/company/example/",
+    "https://github.com/example"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "sales",
+    "email": "contact@example.com",
+    "url": "https://example.com/contact/",
+    "availableLanguage": ["English"]
+  },
+  "potentialAction": {
+    "@type": "ScheduleAction",
+    "name": "Book a 30-minute demo",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://example.com/contact/",
+      "actionPlatform": [
+        "http://schema.org/DesktopWebPlatform",
+        "http://schema.org/MobileWebPlatform"
+      ]
+    }
+  },
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://example.com/assets/favicon-192x192.png",
+    "width": 192,
+    "height": 192
+  },
+  "description": "Concise plain-language description of what the company builds and who it serves."
+}
+</script>
+
+<!-- Page / WebSite / SoftwareApplication graph -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://example.com/#webpage",
+      "url": "https://example.com/",
+      "name": "Acme Analytics | Operational Data Platform",
+      "description": "Concise page summary.",
+      "inLanguage": "en",
+      "datePublished": "2026-01-15",
+      "dateModified": "2026-12-30",
+      "isPartOf": { "@id": "https://example.com/#website" },
+      "about": { "@id": "https://example.com/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://example.com/#software",
+      "name": "Acme Analytics Platform",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "AWS, Azure, Google Cloud",
+      "url": "https://example.com",
+      "provider": { "@id": "https://example.com/#organization" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://example.com/#website",
+      "name": "Acme Analytics",
+      "url": "https://example.com",
+      "publisher": { "@id": "https://example.com/#organization" }
+    }
+  ]
+}
+</script>
+
+<!-- Priced Offers ONLY on homepage and /pricing/ (omit custom/unpriced tiers from Offer JSON-LD; never emit double # in @id) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://example.com/#platform-plans",
+  "name": "Acme Analytics Plans",
+  "provider": { "@id": "https://example.com/#organization" },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Starter",
+      "url": "https://example.com/pricing/",
+      "priceCurrency": "USD",
+      "price": 500,
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": 500,
+        "priceCurrency": "USD",
+        "billingDuration": 1,
+        "unitCode": "MON"
+      }
+    }
+  ]
+}
+</script>

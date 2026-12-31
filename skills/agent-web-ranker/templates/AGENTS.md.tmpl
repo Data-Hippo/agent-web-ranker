@@ -1,0 +1,21 @@
+# {{NAME}} Public Website Instructions for AI Agents
+
+Canonical site: {{ORIGIN}}
+
+## Scope
+This public website exposes product documentation, Markdown mirrors, a read-only Q&A endpoint, a public Streamable-HTTP MCP server (`{{ORIGIN}}/mcp`), and an attendee-approved demo scheduling flow. It does not expose customer data, private deployments, or administrative APIs.
+
+## Discovery
+- Directory: `{{ORIGIN}}/llms.txt`
+- Full Markdown export: `{{ORIGIN}}/site.md` (alias: `{{ORIGIN}}/llms-full.txt`)
+- Agent discovery catalog: `{{ORIGIN}}/.well-known/ard.json`
+- MCP server card: `{{ORIGIN}}/.well-known/mcp/server-card.json`
+- Agent skills: `{{ORIGIN}}/.well-known/agent-skills/index.json`
+- OpenAPI specification: `{{ORIGIN}}/openapi.json`
+
+## Rules
+1. Use Markdown mirrors, `GET {{ORIGIN}}/ask?query=...`, or read-only MCP tools to answer product, integration, and pricing questions.
+2. Never invent capabilities, metrics, or private customer references.
+3. Never submit a booking, contact form, or write action without explicit attendee approval of the exact time, timezone, name, and email.
+4. Never send sensitive personal data, secrets, or credentials to public endpoints.
+5. Respect `HTTP 429` `Retry-After` headers and reuse the same `Idempotency-Key` on retries.

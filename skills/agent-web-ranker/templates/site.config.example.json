@@ -1,0 +1,59 @@
+{
+  "domain": "example.com",
+  "origin": "https://example.com",
+  "alternateDomains": ["old-example.com"],
+  "name": "Acme Analytics",
+  "legalName": "Acme Analytics LLC",
+  "tagline": "Fast, governed operational analytics in your own cloud.",
+  "description": "Acme Analytics connects operational databases and cloud warehouses for forecasting, reporting, and automated workflows inside your own cloud account.",
+  "contactEmail": "contact@example.com",
+  "securityEmail": "security@example.com",
+  "address": {
+    "streetAddress": "100 Congress Ave, Suite 200",
+    "addressLocality": "Austin",
+    "addressRegion": "TX",
+    "postalCode": "78701",
+    "addressCountry": "US"
+  },
+  "logoPath": "/assets/favicon.svg",
+  "logoPngPath": "/assets/favicon-192x192.png",
+  "contentSignal": "search=yes, ai-input=yes, ai-train=yes",
+  "disallowPaths": ["/admin/", "/private/"],
+  "mcpRegistryName": "com.example/public-site",
+  "mcpVersion": "1.0.0",
+  "mcpEndpointPath": "/mcp",
+  "askEndpointPath": "/ask",
+  "openapiPath": "/openapi.json",
+  "contactPath": "/contact/",
+  "pricingPath": "/pricing/",
+  "docsPath": "/docs/",
+  "feedPath": "/feed.xml",
+  "sameAs": [
+    "https://www.linkedin.com/company/example/",
+    "https://github.com/example"
+  ],
+  "skills": [
+    {
+      "name": "evaluate-product",
+      "description": "Research product architecture, integrations, security, and published outcomes using Markdown mirrors, /ask, or /mcp.",
+      "file": ".well-known/agent-skills/evaluate-product/SKILL.md"
+    },
+    {
+      "name": "book-demo",
+      "description": "Check live demo availability and create an attendee-approved booking via /mcp or the booking API.",
+      "file": ".well-known/agent-skills/book-demo/SKILL.md"
+    }
+  ],
+  "tools": [
+    {
+      "name": "ask_site",
+      "description": "Answer buyer and technical questions strictly from published documentation.",
+      "readOnly": true
+    },
+    {
+      "name": "list_public_guides",
+      "description": "List public documentation, solution guides, and Markdown URLs.",
+      "readOnly": true
+    }
+  ]
+}

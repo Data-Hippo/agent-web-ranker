@@ -1,0 +1,21 @@
+{
+  "name": "agent-web-ranker",
+  "version": "1.1.0",
+  "description": "Open-source playbook, agent skill, and zero-dependency CLI toolkit to audit and optimize websites for technical SEO, AI search engines, and AI-agent readiness leaderboards.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fritzpaz/agent-web-ranker.git"
+  },
+  "scripts": {
+    "report": "node skills/agent-web-ranker/scripts/report.mjs",
+    "audit": "node skills/agent-web-ranker/scripts/audit-site.mjs",
+    "boards": "node skills/agent-web-ranker/scripts/check-leaderboards.mjs",
+    "scaffold": "node skills/agent-web-ranker/scripts/scaffold-manifests.mjs",
+    "indexnow": "node skills/agent-web-ranker/scripts/ping-indexnow.mjs"
+  }
+}
