@@ -1,27 +1,31 @@
 #!/usr/bin/env node
 // One-command website readiness report: runs the full technical + AI-agent audit,
-// fetches live public leaderboard standings, and builds a prioritized fix plan.
+// fetches live public leaderboard standings, builds a prioritized fix plan, and
+// optionally renders a self-contained visual HTML report.
 //
 // Usage:
-//   node scripts/report.mjs https://example.com [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]
-import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+//   node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { runAudit } from './audit-site.mjs';
 import { checkLeaderboards } from './check-leaderboards.mjs';
 
 const args = process.argv.slice(2);
 const rawTarget = args[0];
 if (!rawTarget || rawTarget.startsWith('-')) {
-  console.error('Usage: node scripts/report.mjs https://example.com [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]');
+  console.error('Usage: node scripts/report.mjs https://example.com [--html report.html] [--out report.md] [--json] [--skip-boards] [--allow-em-dash] [--pages-dev URL]');
   process.exit(2);
 }
 
 const flag = (name) => {
   const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : null;
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith('-') ? args[i + 1] : null;
 };
 
 const outPath = flag('--out');
+const hasHtmlFlag = args.includes('--html');
+const htmlPath = flag('--html') || (hasHtmlFlag ? 'agent-web-ranker-report.html' : (outPath && /\.html?$/i.test(outPath) ? outPath : null));
+const mdOutPath = outPath && !/\.html?$/i.test(outPath) ? outPath : null;
 const pagesDevUrl = flag('--pages-dev');
 const jsonMode = args.includes('--json');
 const skipBoards = args.includes('--skip-boards');
@@ -68,6 +72,23 @@ function hintFor(id) {
   return 'See `skills/agent-web-ranker/references/leaderboard-mechanics.md` for remediation details.';
 }
 
+function renderHtmlReport(payload) {
+  const template = readFileSync(new URL('../templates/report.html', import.meta.url), 'utf8');
+  const safeJson = JSON.stringify(payload)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  const safeTitle = `Agent Web Ranker Report | ${payload.audit.origin}`
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return template
+    .replace('{{PAGE_TITLE}}', safeTitle)
+    .replace('{{REPORT_DATA_JSON}}', safeJson);
+}
+
 const [audit, boards] = await Promise.all([
   runAudit(normalizedUrl, { allowEmDash, pagesDevUrl }),
   skipBoards ? Promise.resolve(null) : checkLeaderboards(domain),
@@ -78,19 +99,30 @@ const scorePct = total > 0 ? Math.round((audit.counts.PASS / total) * 100) : 0;
 const failures = audit.results.filter((r) => r.level === 'FAIL');
 const warnings = audit.results.filter((r) => r.level === 'WARN');
 
+const payload = {
+  generatedAt: new Date().toISOString(),
+  scorePct,
+  audit,
+  boards,
+  prioritizedFixes: [
+    ...failures.map((f) => ({ priority: 'CRITICAL', id: f.id, detail: f.detail, fix: hintFor(f.id) })),
+    ...warnings.map((w) => ({ priority: 'HIGH', id: w.id, detail: w.detail, fix: hintFor(w.id) })),
+  ],
+};
+
+if (htmlPath) {
+  const fullHtml = resolve(htmlPath);
+  mkdirSync(dirname(fullHtml), { recursive: true });
+  writeFileSync(fullHtml, renderHtmlReport(payload), 'utf8');
+  console.error(`HTML report saved to ${fullHtml}`);
+}
+
 if (jsonMode) {
-  const payload = {
-    generatedAt: new Date().toISOString(),
-    scorePct,
-    audit,
-    boards,
-    prioritizedFixes: [
-      ...failures.map((f) => ({ priority: 'CRITICAL', id: f.id, detail: f.detail, fix: hintFor(f.id) })),
-      ...warnings.map((w) => ({ priority: 'HIGH', id: w.id, detail: w.detail, fix: hintFor(w.id) })),
-    ],
-  };
   const jsonText = JSON.stringify(payload, null, 2);
-  if (outPath) writeFileSync(resolve(outPath), jsonText + '\n', 'utf8');
+  if (mdOutPath) {
+    mkdirSync(dirname(resolve(mdOutPath)), { recursive: true });
+    writeFileSync(resolve(mdOutPath), jsonText + '\n', 'utf8');
+  }
   console.log(jsonText);
   process.exit(audit.counts.FAIL > 0 ? 1 : 0);
 }
@@ -98,7 +130,7 @@ if (jsonMode) {
 const lines = [
   `# Agent Web Ranker Report: ${audit.origin}`,
   '',
-  `Generated: ${new Date().toISOString()}`,
+  `Generated: ${payload.generatedAt}`,
   '',
   '## Summary',
   '',
@@ -143,10 +175,11 @@ for (const r of audit.results) {
 lines.push('');
 
 const markdown = lines.join('\n');
-if (outPath) {
-  const fullOut = resolve(outPath);
+if (mdOutPath) {
+  const fullOut = resolve(mdOutPath);
+  mkdirSync(dirname(fullOut), { recursive: true });
   writeFileSync(fullOut, markdown, 'utf8');
-  console.log(`Report saved to ${fullOut}`);
+  console.error(`Markdown report saved to ${fullOut}`);
 }
 console.log(markdown);
 process.exit(audit.counts.FAIL > 0 ? 1 : 0);

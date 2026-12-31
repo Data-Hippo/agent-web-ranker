@@ -33,11 +33,14 @@ Requires Node.js 20+. No `npm install` needed.
 git clone https://github.com/fritzpaz/agent-web-ranker.git
 cd agent-web-ranker
 
-# Full 50-point technical audit + live leaderboard standings + prioritized fix plan
+# Full 49-point technical audit + live leaderboard standings + prioritized fix plan
 npm run report -- https://example.com
 
-# Save a shareable Markdown report
-npm run report -- https://example.com --out report.md
+# Generate a self-contained visual HTML dashboard you can open or share
+npm run report -- https://example.com --html report.html
+
+# Save a shareable Markdown report (or both Markdown + HTML together)
+npm run report -- https://example.com --out report.md --html report.html
 
 # Machine-readable JSON output for CI
 npm run report -- https://example.com --json
@@ -110,6 +113,7 @@ This symlinks `skills/agent-web-ranker` into:
   - `mcp-server.mjs`: Streamable-HTTP MCP server template (`2025-06-18` / `2025-03-26`, `outputSchema`, rate limit, streaming body cap).
   - `open-in-ai-widget.html`: Safari-safe "Open in AI" popover linking to `.md` mirrors for ChatGPT, Claude, Gemini, Grok, and Perplexity.
   - `ab-title-experiment.mjs`: Zero-flash, privacy-safe 50/50 first-party homepage `<title>` + `<h1>` A/B test helper (zero UA cloaking, honors GPC/DNT/opt-out, excludes `?ab_hero=` QA previews from analytics).
+  - `report.html`: Zero-dependency visual HTML report template (light/dark mode, score ring, leaderboard cards, fix plan, filterable audit table).
   - `jsonld-head.html`, `AGENTS.md.tmpl`, `site.config.example.json`.
 - **[`scripts/`](./skills/agent-web-ranker/scripts/):**
   - `report.mjs`: One-command audit + live leaderboards + prioritized Markdown/JSON report.

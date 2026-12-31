@@ -81,8 +81,8 @@ Read [`references/off-site-authority.md`](./references/off-site-authority.md) fo
 # 1. Generate a complete technical audit + live leaderboard scorecard + fix plan
 node skills/agent-web-ranker/scripts/report.mjs https://your-domain.com
 
-# 2. Save a shareable Markdown report to disk
-node skills/agent-web-ranker/scripts/report.mjs https://your-domain.com --out report.md
+# 2. Save a visual self-contained HTML report and/or Markdown report
+node skills/agent-web-ranker/scripts/report.mjs https://your-domain.com --html report.html --out report.md
 
 # 3. Push fresh sitemap URLs to IndexNow after deploy
 node skills/agent-web-ranker/scripts/ping-indexnow.mjs --host your-domain.com --key YOUR_KEY
