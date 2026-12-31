@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "description": "Open-source playbook, agent skill, and zero-dependency CLI toolkit to audit and optimize websites for technical SEO, AI search engines, and AI-agent readiness leaderboards.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=20.0.0"
   },

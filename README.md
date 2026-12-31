@@ -137,4 +137,4 @@ This toolkit is intentionally transparent and white-hat:
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+Apache License 2.0. See [LICENSE](./LICENSE).
