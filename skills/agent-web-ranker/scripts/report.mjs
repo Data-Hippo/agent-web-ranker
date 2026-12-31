@@ -142,9 +142,10 @@ const lines = [
 ];
 
 if (boards) {
-  lines.push('## Live AI-Agent Leaderboards', '', '| Leaderboard | Standing | Link |', '|---|---|---|');
-  for (const b of boards.live) lines.push(`| ${b.board} | ${b.score.replace(/\|/g, '/')} | ${b.url} |`);
-  for (const m of boards.manual) lines.push(`| ${m.board} | ${m.score} | ${m.url} |`);
+  lines.push('## Leaderboards', '', '| Board | Score | Rank |', '|---|---|---|');
+  for (const b of [...boards.live, ...boards.manual]) {
+    lines.push(`| [${b.board}](${b.url}) | ${b.score.replace(/\|/g, '/')} | ${(b.rank || '-').replace(/\|/g, '/')} |`);
+  }
   lines.push('');
 }
 

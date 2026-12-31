@@ -9,14 +9,14 @@
       color-scheme: light;
       --canvas: #f9f9fc;
       --surface: #ffffff;
-      --surface-subtle: #f2f3fa;
+      --surface-subtle: #f4f5fa;
       --ink: #141626;
       --muted: #4a4d63;
-      --faint: #686b81;
-      --line: rgba(20, 22, 38, 0.10);
+      --faint: #757990;
+      --line: rgba(20, 22, 38, 0.09);
       --line-strong: rgba(20, 22, 38, 0.20);
       --lead: #2437b2;
-      --grid: rgba(20, 22, 38, 0.018);
+      --grid: rgba(20, 22, 38, 0.016);
       --pass: #1b6b4a;
       --warn: #9a5b08;
       --fail: #b42318;
@@ -28,14 +28,14 @@
       color-scheme: dark;
       --canvas: #15182b;
       --surface: #1b1f36;
-      --surface-subtle: #222744;
+      --surface-subtle: #202540;
       --ink: #eef0fa;
       --muted: #a9adc8;
       --faint: #7d83a4;
-      --line: rgba(238, 240, 250, 0.10);
-      --line-strong: rgba(238, 240, 250, 0.22);
+      --line: rgba(238, 240, 250, 0.09);
+      --line-strong: rgba(238, 240, 250, 0.20);
       --lead: #8e9bf0;
-      --grid: rgba(238, 240, 250, 0.024);
+      --grid: rgba(238, 240, 250, 0.022);
       --pass: #4cc38a;
       --warn: #e5a93c;
       --fail: #f06a6a;
@@ -45,7 +45,7 @@
     body {
       font-family: var(--font-sans);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.5;
       color: var(--ink);
       background-color: var(--canvas);
       background-image:
@@ -57,16 +57,16 @@
       font-variant-numeric: tabular-nums;
     }
     .page {
-      max-width: 920px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 40px 24px 72px;
+      padding: 36px 24px 64px;
     }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--line);
       margin-bottom: 28px;
       font-size: 12px;
@@ -75,17 +75,16 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .topbar-title {
       color: var(--ink);
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
     .theme-btn {
       appearance: none;
-      background: var(--surface);
+      background: transparent;
       color: var(--muted);
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -108,7 +107,7 @@
     }
     .header-main { min-width: 0; flex: 1; }
     h1 {
-      font-size: clamp(22px, 3vw, 28px);
+      font-size: clamp(22px, 3vw, 26px);
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -125,22 +124,22 @@
     .meta-lines span strong {
       color: var(--faint);
       font-weight: 500;
-      margin-right: 6px;
+      display: inline-block;
+      width: 38px;
     }
     .score-block {
       text-align: right;
       flex-shrink: 0;
     }
     .score-num {
-      font-size: 36px;
+      font-size: 34px;
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1;
-      color: var(--ink);
     }
     .score-sub {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--faint);
       margin-top: 6px;
     }
     .strip {
@@ -152,7 +151,7 @@
       margin-bottom: 32px;
     }
     .strip-cell {
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-right: 1px solid var(--line);
       min-width: 0;
     }
@@ -160,26 +159,16 @@
     .strip-label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--faint);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .strip-val {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--ink);
     }
-    .strip-note {
-      font-size: 12px;
-      color: var(--faint);
-      margin-top: 2px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .section {
-      margin-bottom: 32px;
-    }
+    .section { margin-bottom: 32px; }
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -189,16 +178,12 @@
       flex-wrap: wrap;
     }
     h2 {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 0;
-    }
-    .section-meta {
-      font-size: 12px;
       color: var(--faint);
+      margin: 0;
     }
     .panel {
       background: var(--surface);
@@ -206,12 +191,6 @@
       border-radius: var(--radius);
       overflow: hidden;
     }
-    .note-box {
-      padding: 14px 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .note-box strong { color: var(--ink); font-weight: 600; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -227,21 +206,38 @@
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--faint);
       background: var(--surface-subtle);
     }
     tbody tr:last-child td { border-bottom: none; }
     a {
-      color: var(--lead);
+      color: var(--ink);
       text-decoration: none;
     }
-    a:hover { text-decoration: underline; }
+    a:hover {
+      color: var(--lead);
+      text-decoration: underline;
+    }
     code {
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink);
     }
+    .board-link {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .board-score {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .board-rank {
+      color: var(--muted);
+    }
+    .muted { color: var(--faint); font-weight: 400; }
     .status {
       display: inline-flex;
       align-items: center;
@@ -264,11 +260,9 @@
     .status-WARN .dot { background: var(--warn); }
     .status-FAIL { color: var(--fail); }
     .status-FAIL .dot { background: var(--fail); }
-    .board-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
-    .board-kind { font-size: 11px; color: var(--faint); font-family: var(--font-mono); }
     .fix-list { list-style: none; margin: 0; padding: 0; }
     .fix-row {
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--line);
     }
     .fix-row:last-child { border-bottom: none; }
@@ -304,7 +298,7 @@
       border-bottom-color: var(--lead);
     }
     .footer {
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
@@ -313,13 +307,13 @@
       font-size: 12px;
       color: var(--faint);
     }
-    @media (max-width: 720px) {
+    .footer a { color: var(--lead); }
+    @media (max-width: 680px) {
       .page { padding: 24px 16px 48px; }
       .score-block { text-align: left; }
       .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .strip-cell:nth-child(2) { border-right: none; }
       .strip-cell:nth-child(1), .strip-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
-      .hide-sm { display: none; }
     }
   </style>
 </head>
@@ -346,71 +340,60 @@
 
     const htmlKB = (audit.metadata.htmlBytes / 1024).toFixed(1);
     const h1KB = audit.metadata.h1Offset >= 0 ? (audit.metadata.h1Offset / 1024).toFixed(1) + ' KB' : 'Missing';
-    const ts = new Date(generatedAt).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+    const ts = new Date(generatedAt).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
     const sitemaps = audit.metadata.sitemapUrls || [];
 
+    const allBoards = boards ? [...boards.live, ...boards.manual] : [];
     const boardsSection = boards ? `
       <section class="section">
         <div class="section-head">
           <h2>Leaderboards</h2>
-          <span class="section-meta">${boards.live.length} live, ${boards.manual.length} browser-run</span>
         </div>
         <div class="panel">
           <table>
             <thead>
               <tr>
                 <th>Board</th>
-                <th>Standing</th>
-                <th class="hide-sm">Mode</th>
-                <th>Report</th>
+                <th>Score</th>
+                <th>Rank / Detail</th>
               </tr>
             </thead>
             <tbody>
-              ${boards.live.map(b => `
-                <tr>
-                  <td class="board-name">${esc(b.board)}</td>
-                  <td>${esc(b.score)}</td>
-                  <td class="board-kind hide-sm">live</td>
-                  <td><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Open</a></td>
-                </tr>
-              `).join('')}
-              ${boards.manual.map(m => `
-                <tr>
-                  <td class="board-name">${esc(m.board)}</td>
-                  <td style="color:var(--faint)">${esc(m.score)}</td>
-                  <td class="board-kind hide-sm">browser</td>
-                  <td><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Run</a></td>
-                </tr>
-              `).join('')}
+              ${allBoards.map(b => {
+                const isManual = b.score === '-';
+                return `
+                  <tr>
+                    <td><a class="board-link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.board)}</a></td>
+                    <td class="board-score${isManual ? ' muted' : ''}">${esc(b.score)}</td>
+                    <td class="board-rank${isManual ? ' muted' : ''}">${isManual ? `<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--lead)">Check &#8599;</a>` : esc(b.rank || '-')}</td>
+                  </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
       </section>
     ` : '';
 
-    const fixesSection = `
+    const fixesSection = prioritizedFixes.length > 0 ? `
       <section class="section">
         <div class="section-head">
           <h2>Action Plan</h2>
-          <span class="section-meta">${prioritizedFixes.length} open</span>
         </div>
         <div class="panel">
-          ${prioritizedFixes.length === 0
-            ? `<div class="note-box"><strong>All ${total} technical checks passed.</strong> Next leverage is off-site: Bing URL Submission, IndexNow, Official MCP Registry, real CDN crawler logs, and consistent third-party directory categories.</div>`
-            : `<ul class="fix-list">${prioritizedFixes.map(f => `
-                <li class="fix-row">
-                  <div class="fix-top">
-                    <span class="status status-${f.priority === 'CRITICAL' ? 'FAIL' : 'WARN'}"><span class="dot"></span>${esc(f.priority)}</span>
-                    <code>${esc(f.id)}</code>
-                  </div>
-                  <p class="fix-detail">${esc(f.detail)}</p>
-                  <p class="fix-hint">${esc(f.fix)}</p>
-                </li>
-              `).join('')}</ul>`
-          }
+          <ul class="fix-list">${prioritizedFixes.map(f => `
+            <li class="fix-row">
+              <div class="fix-top">
+                <span class="status status-${f.priority === 'CRITICAL' ? 'FAIL' : 'WARN'}"><span class="dot"></span>${esc(f.priority)}</span>
+                <code>${esc(f.id)}</code>
+              </div>
+              <p class="fix-detail">${esc(f.detail)}</p>
+              <p class="fix-hint">${esc(f.fix)}</p>
+            </li>
+          `).join('')}</ul>
         </div>
       </section>
-    `;
+    ` : '';
 
     document.getElementById('app').innerHTML = `
       <div class="topbar">
@@ -419,7 +402,7 @@
           <span>/</span>
           <span>${esc(ts)}</span>
         </div>
-        <button type="button" class="theme-btn" id="theme-toggle">Toggle theme</button>
+        <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
       </div>
 
       <header class="header">
@@ -432,30 +415,26 @@
         </div>
         <div class="score-block">
           <div class="score-num">${scorePct}%</div>
-          <div class="score-sub">${audit.counts.PASS} of ${total} passed · ${audit.counts.WARN} warn · ${audit.counts.FAIL} fail</div>
+          <div class="score-sub">${audit.counts.PASS} / ${total} passed</div>
         </div>
       </header>
 
       <section class="strip">
         <div class="strip-cell">
-          <div class="strip-label">Technical Checks</div>
+          <div class="strip-label">Checks</div>
           <div class="strip-val">${audit.counts.PASS} / ${total}</div>
-          <div class="strip-note">${audit.counts.FAIL} fail, ${audit.counts.WARN} warn</div>
         </div>
         <div class="strip-cell">
-          <div class="strip-label">Homepage HTML</div>
+          <div class="strip-label">HTML Size</div>
           <div class="strip-val">${htmlKB} KB</div>
-          <div class="strip-note">Target &lt;= 250 KB</div>
         </div>
         <div class="strip-cell">
           <div class="strip-label">H1 Offset</div>
           <div class="strip-val">${h1KB}</div>
-          <div class="strip-note">Target &lt;= 50 KB</div>
         </div>
         <div class="strip-cell">
           <div class="strip-label">Sitemaps</div>
           <div class="strip-val">${sitemaps.length}</div>
-          <div class="strip-note">${esc(sitemaps.map(u => u.replace(/^https?:\/\/[^/]+/, '')).join(', ') || 'None')}</div>
         </div>
       </section>
 
@@ -487,13 +466,13 @@
       </section>
 
       <footer class="footer">
-        <span>Read-only audit generated by <a href="https://github.com/fritzpaz/agent-web-ranker" target="_blank" rel="noopener noreferrer">agent-web-ranker</a></span>
-        <span>MIT License</span>
+        <span><a href="https://github.com/fritzpaz/agent-web-ranker" target="_blank" rel="noopener noreferrer">agent-web-ranker</a></span>
+        <span>MIT</span>
       </footer>
     `;
 
     const themeBtn = document.getElementById('theme-toggle');
-    const syncThemeLabel = () => { themeBtn.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; };
+    const syncThemeLabel = () => { themeBtn.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark'; };
     syncThemeLabel();
     themeBtn.addEventListener('click', () => {
       root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -511,7 +490,7 @@
               <td>${esc(r.detail)}</td>
             </tr>
           `).join('')
-        : `<tr><td colspan="3" style="color:var(--faint)">No checks matching "${esc(level)}".</td></tr>`;
+        : `<tr><td colspan="3" class="muted">No checks matching "${esc(level)}".</td></tr>`;
     }
     renderRows('ALL');
 
