@@ -45,22 +45,27 @@ export async function checkLeaderboards(rawDomain) {
       const url = `https://agentready.nagent.ai/agent-readiness/${domain}`;
       const r = await safeFetch(url);
       const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || (r.error ? `Error: ${r.error}` : `HTTP ${r.status}`);
+      const clean = title.replace(new RegExp(`^${domain}:\\s*`, 'i'), '').replace(/\s*\|\s*Nagent.*/i, '').trim();
       const rank = r.text.match(/Ranked\s+[\d,]+(?:st|nd|rd|th)\s+of\s+[\d,]+/i)?.[0] || '';
-      return { board: 'Nagent', score: `${title.replace(/\s*\|\s*Nagent.*/i, '')}${rank ? ` (${rank})` : ''}`, url };
+      return { board: 'Nagent', score: `${clean}${rank ? ` (${rank})` : ''}`, url };
     })(),
 
     (async () => {
       const url = `https://infinitewatch.ai/agent-ready/${domain}`;
       const r = await safeFetch(url);
       const title = r.text.match(/<title>(.*?)<\/title>/i)?.[1] || (r.error ? `Error: ${r.error}` : `HTTP ${r.status}`);
-      return { board: 'InfiniteWatch', score: title, url };
+      const score = title.match(/(\d+\/100)/)?.[1] || title.replace(new RegExp(`^${domain}:\\s*`, 'i'), '').trim();
+      return { board: 'InfiniteWatch', score, url };
     })(),
 
     (async () => {
       const apiUrl = `https://karumi.ai/agent-ready/api/domains/${domain}?format=markdown`;
       const r = await safeFetch(apiUrl);
-      const lines = r.text.split('\n').filter(Boolean);
-      const summary = lines.slice(1, 3).join(' | ') || (r.error ? `Error: ${r.error}` : `HTTP ${r.status}`);
+      const lines = r.text
+        .split('\n')
+        .map((l) => l.replace(/\*\*/g, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      const summary = lines.slice(1, 3).join(' · ').replace(/\.\s*·/g, ' ·').replace(/\.\s*$/, '') || (r.error ? `Error: ${r.error}` : `HTTP ${r.status}`);
       return { board: 'Karumi', score: summary, url: `https://karumi.ai/score/${domain}` };
     })(),
 
