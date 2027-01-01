@@ -11,7 +11,7 @@ Built from real production audits and live leaderboard testing. Everything in th
 Drop this directly into **Claude Code**, **Codex**, **Cursor**, **Windsurf**, or **Antigravity** inside your website repo:
 
 ```text
-Read https://github.com/fritzpaz/agent-web-ranker (specifically skills/agent-web-ranker/SKILL.md and references/leaderboard-mechanics.md).
+Read https://github.com/Data-Hippo/agent-web-ranker (specifically skills/agent-web-ranker/SKILL.md and references/leaderboard-mechanics.md).
 1. Run `node skills/agent-web-ranker/scripts/report.mjs https://MY-DOMAIN.com --html report.html` against my live site to generate a full baseline audit, live leaderboard standings, and prioritized fix plan.
    - 9 of 10 leaderboards populate automatically via public APIs/MCP. If any board returns `-` (such as AgentReady.live, an ungraded AgentFirst domain, or a temporary rate limit), fetch or run that board in a browser when possible and re-run `report.mjs` with `--override "Board=Score|Rank|URL"` so the HTML report is as fully populated as possible with real verified scores.
 2. Walk me through the failures and warnings, then implement the safe on-site fixes in waves:
@@ -31,7 +31,7 @@ Launching a brand-new site from scratch? Add: *"Use `references/launch-checklist
 Requires Node.js 20+. No `npm install` needed.
 
 ```bash
-git clone https://github.com/fritzpaz/agent-web-ranker.git
+git clone https://github.com/Data-Hippo/agent-web-ranker.git
 cd agent-web-ranker
 
 # Full 49-point technical audit + live leaderboard standings + prioritized fix plan

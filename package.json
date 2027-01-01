@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/fritzpaz/agent-web-ranker.git"
+    "url": "https://github.com/Data-Hippo/agent-web-ranker.git"
   },
   "scripts": {
     "report": "node skills/agent-web-ranker/scripts/report.mjs",
