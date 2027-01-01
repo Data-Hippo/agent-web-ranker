@@ -1,6 +1,6 @@
 {
   "name": "agent-web-ranker",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Open-source playbook, agent skill, and zero-dependency CLI toolkit to audit and optimize websites for technical SEO, AI search engines, and AI-agent readiness leaderboards.",
   "type": "module",
   "license": "Apache-2.0",
@@ -32,5 +32,18 @@
     "agent-skills",
     "indexnow",
     "cli"
-  ]
+  ],
+  "bin": {
+    "agent-web-ranker": "./skills/agent-web-ranker/scripts/report.mjs"
+  },
+  "files": [
+    "skills/",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
