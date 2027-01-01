@@ -1,0 +1,129 @@
+name: Version Guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  require-version-bump:
+    name: Require Version Bump
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify strict SemVer bump in package.json
+        run: |
+          node - <<'EOF'
+          const { execSync } = require('node:child_process');
+          const fs = require('node:fs');
+
+          const manifestPath = 'package.json';
+          const eventName = process.env.GITHUB_EVENT_NAME || '';
+          const baseRef = eventName === 'pull_request'
+            ? `origin/${process.env.GITHUB_BASE_REF || 'main'}`
+            : 'HEAD~1';
+
+          function parseSemver(v) {
+            const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(String(v || '').trim());
+            if (!m) throw new Error(`Invalid SemVer string: "${v}"`);
+            return {
+              major: Number(m[1]),
+              minor: Number(m[2]),
+              patch: Number(m[3]),
+              pre: m[4] ? m[4].split('.') : null,
+            };
+          }
+
+          function compareSemver(aStr, bStr) {
+            const a = parseSemver(aStr);
+            const b = parseSemver(bStr);
+            for (const k of ['major', 'minor', 'patch']) {
+              if (a[k] !== b[k]) return a[k] > b[k] ? 1 : -1;
+            }
+            if (!a.pre && !b.pre) return 0;
+            if (!a.pre) return 1;
+            if (!b.pre) return -1;
+            const len = Math.max(a.pre.length, b.pre.length);
+            for (let i = 0; i < len; i++) {
+              const ai = a.pre[i];
+              const bi = b.pre[i];
+              if (ai === undefined) return -1;
+              if (bi === undefined) return 1;
+              if (ai === bi) continue;
+              const an = /^\d+$/.test(ai);
+              const bn = /^\d+$/.test(bi);
+              if (an && bn) return Number(ai) > Number(bi) ? 1 : -1;
+              if (an !== bn) return an ? -1 : 1;
+              return ai > bi ? 1 : -1;
+            }
+            return 0;
+          }
+
+          function writeSummary(lines) {
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+            }
+          }
+
+          const headVer = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version;
+          let baseRaw;
+          try {
+            baseRaw = execSync(`git show ${baseRef}:${manifestPath}`, { encoding: 'utf8' });
+          } catch {
+            console.log(`Initial commit detected (no ${baseRef}); allowing version ${headVer}.`);
+            process.exit(0);
+          }
+          const baseVer = JSON.parse(baseRaw).version;
+
+          if (compareSemver(headVer, baseVer) <= 0) {
+            writeSummary([
+              '### Version Guard Failed',
+              `Every change merged to \`main\` must bump \`${manifestPath}\` to a higher SemVer version.`,
+              `- Base (\`${baseRef}\`): \`${baseVer}\``,
+              `- Head: \`${headVer}\``,
+            ]);
+            console.error(`Version must be strictly greater than ${baseRef} (${baseVer}); found ${headVer}.`);
+            process.exit(1);
+          }
+
+          if (eventName === 'pull_request') {
+            const existingTag = execSync(`git tag -l "v${headVer}"`, { encoding: 'utf8' }).trim();
+            if (existingTag === `v${headVer}`) {
+              writeSummary([
+                '### Version Guard Failed',
+                `- Tag \`v${headVer}\` already exists. Choose a newer SemVer version.`,
+              ]);
+              console.error(`Tag v${headVer} already exists.`);
+              process.exit(1);
+            }
+          }
+
+          if (!fs.existsSync('CHANGELOG.md')) {
+            console.error('Missing CHANGELOG.md.');
+            process.exit(1);
+          }
+          const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+          const verHeadingRe = new RegExp(`^## \\[${headVer.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\]`, 'm');
+          if (!verHeadingRe.test(changelog)) {
+            writeSummary([
+              '### Version Guard Failed',
+              `- \`CHANGELOG.md\` is missing a \`## [${headVer}]\` entry.`,
+            ]);
+            console.error(`CHANGELOG.md must contain a "## [${headVer}]" section.`);
+            process.exit(1);
+          }
+
+          writeSummary([
+            '### Version Guard Passed',
+            `- Version bump verified in \`${manifestPath}\` and \`CHANGELOG.md\`: \`${baseVer}\` -> \`${headVer}\``,
+          ]);
+          console.log(`Version bump verified: ${baseVer} -> ${headVer}`);
+          EOF

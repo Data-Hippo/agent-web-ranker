@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify CLI Scripts & Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check all ESM scripts
+        run: |
+          for f in skills/agent-web-ranker/scripts/*.mjs; do
+            node --check "$f"
+          done
+      - name: Verify package.json and template JSON files
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            for (const f of fs.readdirSync('skills/agent-web-ranker/templates')) {
+              if (f.endsWith('.json')) JSON.parse(fs.readFileSync('skills/agent-web-ranker/templates/' + f, 'utf8'));
+            }
+            console.log('All manifests and templates valid JSON');
+          "

@@ -4,6 +4,12 @@ An open-source, zero-dependency playbook, coding-agent skill, and CLI toolkit fo
 
 Built from real production audits and live leaderboard testing. Everything in this repo uses open web standards, lean HTML, verified structured data, real endpoints, and honest distribution.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/scorecard-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/scorecard-light.svg">
+  <img alt="Agent Web Ranker 50-point audit and 10 AI-agent readiness leaderboard scorecard" src="docs/scorecard-light.svg" width="100%">
+</picture>
+
 ---
 
 ## Start Now: Copy-Paste This Prompt
