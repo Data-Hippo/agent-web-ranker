@@ -1,0 +1,36 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish package to npmjs.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Verify package integrity
+        run: npm pack --dry-run
+      - name: Publish to npm (OIDC Trusted Publishing or NPM_TOKEN)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN}" ]; then
+            npm publish --provenance --access public
+          else
+            # Uses npm Trusted Publishing (OIDC) once configured on npmjs.org
+            npm publish --provenance --access public || {
+              echo "Skipping npm publish: configure Trusted Publishing on npmjs.org or add NPM_TOKEN secret."
+              exit 0
+            }
+          fi

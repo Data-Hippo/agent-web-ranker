@@ -4,6 +4,11 @@ All notable changes to `agent-web-ranker` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2027-01-01
+
+### Added
+- CLI `bin` entrypoint (`agent-web-ranker`), npm `files` allowlist, `publishConfig`, automated `.github/workflows/publish-npm.yml` (provenance/OIDC), and 1280x640 `docs/social-preview.png`.
+
 ## [1.1.1] - 2027-01-01
 
 ### Changed
