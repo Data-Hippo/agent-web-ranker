@@ -1,6 +1,6 @@
 {
   "name": "agent-web-ranker",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Open-source playbook, agent skill, and zero-dependency CLI toolkit to audit and optimize websites for technical SEO, AI search engines, and AI-agent readiness leaderboards.",
   "type": "module",
   "license": "Apache-2.0",
@@ -17,5 +17,20 @@
     "boards": "node skills/agent-web-ranker/scripts/check-leaderboards.mjs",
     "scaffold": "node skills/agent-web-ranker/scripts/scaffold-manifests.mjs",
     "indexnow": "node skills/agent-web-ranker/scripts/ping-indexnow.mjs"
-  }
+  },
+  "author": "Data Hippo <contact@datahippo.ai>",
+  "homepage": "https://agent-web-ranker.datahippo.ai",
+  "bugs": {
+    "url": "https://github.com/Data-Hippo/agent-web-ranker/issues"
+  },
+  "keywords": [
+    "seo",
+    "ai-agents",
+    "mcp",
+    "llms-txt",
+    "agent-readiness",
+    "agent-skills",
+    "indexnow",
+    "cli"
+  ]
 }
